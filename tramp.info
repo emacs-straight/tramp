@@ -21,10 +21,10 @@ END-INFO-DIR-ENTRY
 
 File: tramp.info,  Node: Top,  Next: Overview,  Prev: (dir),  Up: (dir)
 
-TRAMP 2.8.2.1 User Manual
+TRAMP 2.8.2.2 User Manual
 *************************
 
-This file documents TRAMP 2.8.2.1, a remote file editing package for
+This file documents TRAMP 2.8.2.2, a remote file editing package for
 Emacs.
 
    TRAMP stands for "Transparent Remote (file) Access, Multiple
@@ -2595,21 +2595,23 @@ of the secretfile is now owned by the user logged in from TRAMP and not
    When ‘backup-directory-alist’ is ‘nil’ (the default), such problems
 do not occur.
 
-   To "turn off" the backup feature for remote files and stop TRAMP from
-saving to the backup directory, use this:
+   In case you do not want to use backup files for remote files, use
+connection-local variable ‘make-backup-files’ (*note (emacs)Connection
+Variables::) like this:
 
-     (add-to-list 'backup-directory-alist
-                  (cons tramp-file-name-regexp nil))
+     (connection-local-set-profile-variables
+      'no-remote-backup-files '((make-backup-files . nil)))
+
+     (connection-local-set-profiles
+      '(:application tramp) 'no-remote-backup-files)
 
 Disabling backups can be targeted to just the ‘su’ and ‘sudo’ methods:
 
-     (setq backup-enable-predicate
-           (lambda (name)
-             (and (normal-backup-enable-predicate name)
-                  (not
-                   (let ((method (file-remote-p name 'method)))
-                     (when (stringp method)
-                       (member method '("su" "sudo"))))))))
+     (connection-local-set-profiles
+      '(:application tramp :protocol "su") 'no-remote-backup-files)
+
+     (connection-local-set-profiles
+      '(:application tramp :protocol "sudo") 'no-remote-backup-files)
 
    Another option is to create better backup file naming with user and
 host names prefixed to the file name.  For example, transforming
@@ -2835,7 +2837,9 @@ embedded in square brackets ‘[’ and ‘]’.
    By default, TRAMP will use the current local user name as the remote
 user name for log in to the remote host.  Specifying a different name
 using the proper syntax will override this default behavior:
-‘/method:user@host:path/to/file’.
+‘/method:user@host:path/to/file’.  The user name can also be taken from
+an environment variable, like
+‘/method:$MY_REMOTE_USER@host:path/to/file’.
 
    ‘/ssh:daniel@melancholia:.emacs’ is for file ‘.emacs’ in ‘daniel’'s
 home directory on the host, ‘melancholia’, accessing via method ‘ssh’.
@@ -5951,7 +5955,7 @@ Variable Index
 * auto-revert-remote-files <1>:          Frequently Asked Questions.
                                                               (line  93)
 * auto-save-file-name-transforms:        Auto-save File Lock and Backup.
-                                                              (line  58)
+                                                              (line  60)
 * backup-directory-alist:                Auto-save File Lock and Backup.
                                                               (line   6)
 * COLUMNS, environment variable:         Remote processes.    (line 230)
@@ -5990,7 +5994,9 @@ Variable Index
 * INSIDE_EMACS, environment variable <1>: Remote shell setup. (line 207)
 * INSIDE_EMACS, environment variable <2>: Remote processes.   (line  39)
 * lock-file-name-transforms:             Auto-save File Lock and Backup.
-                                                              (line  79)
+                                                              (line  81)
+* make-backup-files:                     Auto-save File Lock and Backup.
+                                                              (line  21)
 * non-essential:                         External packages.   (line  13)
 * password-word-equivalents:             Remote shell setup.  (line  95)
 * PATH, environment variable:            External methods.    (line 201)
@@ -6007,17 +6013,17 @@ Variable Index
 * remote-file-name-access-timeout:       Frequently Asked Questions.
                                                               (line 234)
 * remote-file-name-inhibit-auto-save:    Auto-save File Lock and Backup.
-                                                              (line  71)
+                                                              (line  73)
 * remote-file-name-inhibit-auto-save <1>: Frequently Asked Questions.
                                                               (line  72)
 * remote-file-name-inhibit-auto-save-visited: Auto-save File Lock and Backup.
-                                                              (line  74)
+                                                              (line  76)
 * remote-file-name-inhibit-cache:        Frequently Asked Questions.
                                                               (line  50)
 * remote-file-name-inhibit-delete-by-moving-to-trash: Frequently Asked Questions.
                                                               (line 383)
 * remote-file-name-inhibit-locks:        Auto-save File Lock and Backup.
-                                                              (line  89)
+                                                              (line  91)
 * remote-file-name-inhibit-locks <1>:    Frequently Asked Questions.
                                                               (line  68)
 * RemoteCommand, ssh option:             Remote shell setup.  (line  36)
@@ -6041,16 +6047,16 @@ Variable Index
                                                               (line 439)
 * tramp-adb-program:                     External methods.    (line 201)
 * tramp-allow-unsafe-temporary-files:    Auto-save File Lock and Backup.
-                                                              (line  92)
+                                                              (line  94)
 * tramp-apptainer-program:               Inline methods.      (line 242)
 * tramp-archive-all-gvfs-methods:        Archive file names.  (line  97)
 * tramp-archive-compression-suffixes:    Archive file names.  (line  89)
 * tramp-archive-enabled:                 Archive file names.  (line 124)
 * tramp-archive-suffixes:                Archive file names.  (line  29)
 * tramp-auto-save-directory:             Auto-save File Lock and Backup.
-                                                              (line  68)
+                                                              (line  70)
 * tramp-backup-directory-alist:          Auto-save File Lock and Backup.
-                                                              (line  37)
+                                                              (line  39)
 * tramp-chunksize:                       Frequently Asked Questions.
                                                               (line 207)
 * tramp-cleanup-all-connections-hook:    Frequently Asked Questions.
@@ -6644,38 +6650,38 @@ Ref: FUSE setup-Footnote-1104115
 Node: Android shell setup104151
 Node: Kubernetes setup107449
 Node: Auto-save File Lock and Backup108521
-Node: Keeping files encrypted112971
-Node: Usage117800
-Node: File name syntax119222
-Node: Change file name syntax121319
-Node: File name completion122749
-Node: Ad-hoc multi-hops125810
-Ref: tramp-show-ad-hoc-proxies126941
-Ref: tramp-save-ad-hoc-proxies127632
-Node: Home directories131603
-Node: Remote processes133330
-Ref: Managing remote shell history139643
-Ref: Running a debugger on a remote host145254
-Ref: Running remote processes on MS Windows hosts146386
-Ref: Improving performance of asynchronous remote processes153819
-Node: Cleanup remote connections157620
-Node: Renaming remote files160486
-Node: Archive file names164803
-Node: Bug Reports169523
-Node: Frequently Asked Questions173464
-Ref: Frequently Asked Questions-Footnote-1206664
-Node: Files directories and localnames206729
-Node: Temporary directory207360
-Node: Localname deconstruction208460
-Node: External packages209141
-Node: Extension packages212497
-Node: New operations217914
-Node: Traces and Profiles223958
-Node: GNU Free Documentation License227307
-Node: Function Index252480
-Node: Variable Index257656
-Node: Key Index274900
-Node: Concept Index275182
+Node: Keeping files encrypted113027
+Node: Usage117856
+Node: File name syntax119278
+Node: Change file name syntax121492
+Node: File name completion122922
+Node: Ad-hoc multi-hops125983
+Ref: tramp-show-ad-hoc-proxies127114
+Ref: tramp-save-ad-hoc-proxies127805
+Node: Home directories131776
+Node: Remote processes133503
+Ref: Managing remote shell history139816
+Ref: Running a debugger on a remote host145427
+Ref: Running remote processes on MS Windows hosts146559
+Ref: Improving performance of asynchronous remote processes153992
+Node: Cleanup remote connections157793
+Node: Renaming remote files160659
+Node: Archive file names164976
+Node: Bug Reports169696
+Node: Frequently Asked Questions173637
+Ref: Frequently Asked Questions-Footnote-1206837
+Node: Files directories and localnames206902
+Node: Temporary directory207533
+Node: Localname deconstruction208633
+Node: External packages209314
+Node: Extension packages212670
+Node: New operations218087
+Node: Traces and Profiles224131
+Node: GNU Free Documentation License227480
+Node: Function Index252653
+Node: Variable Index257829
+Node: Key Index275219
+Node: Concept Index275501
 
 End Tag Table
 
