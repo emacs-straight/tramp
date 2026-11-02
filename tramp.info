@@ -21,10 +21,10 @@ END-INFO-DIR-ENTRY
 
 File: tramp.info,  Node: Top,  Next: Overview,  Prev: (dir),  Up: (dir)
 
-TRAMP 2.8.2.3 User Manual
+TRAMP 2.8.2.4 User Manual
 *************************
 
-This file documents TRAMP 2.8.2.3, a remote file editing package for
+This file documents TRAMP 2.8.2.4, a remote file editing package for
 Emacs.
 
    TRAMP stands for "Transparent Remote (file) Access, Multiple
@@ -1928,6 +1928,16 @@ and *note External methods:: of connection.
 
           (add-to-list 'tramp-remote-path "/usr/local/perl/bin")
 
+     A path can contain the characters ‘~’ or ‘$’, which are used for
+     tilde expansion or environment variable substitution on the remote
+     host.  The following two settings are equivalent:
+
+          (add-to-list 'tramp-remote-path "~/.local/bin")
+          (add-to-list 'tramp-remote-path "$HOME/.local/bin")
+
+     If there are other shell special characters in the path name, there
+     is no expansion, and all special characters are used literally.
+
      Another way to find the remote path is to use the path assigned to
      the remote user by the remote host.  TRAMP does not normally retain
      this remote path after login.  However, ‘tramp-own-remote-path’
@@ -2864,6 +2874,29 @@ by the pseudo method ‘-’.
      A method name must be defined in the association list
      ‘tramp-methods’.
 
+     User and host names can contain the percent sign ‘%’.  On
+     MS-Windows, this can be used only once per user or host name for
+     security reasons.
+
+   Some packages use the percent sign as field separator in user or host
+names.  If it is ensured that a pattern like ‘%NAME%’ is used internally
+only, and won't be part of the final user or host name during connection
+to the remote host, the variable ‘tramp-allow-double-percent’ can be set
+temporarily to a non-‘nil’ value, for example by let-binding the
+variable, or setting as connection-local variable (*note
+(emacs)Connection Variables::) for a dedicated method name.  On systems
+other than MS-Windows, this variable is already non-‘nil’ by default.
+
+   For example, the package ‘tramp-archive.el’ does
+
+     (connection-local-set-profile-variables
+      'tramp-archive-connection-local-default-profile
+      '((tramp-allow-double-percent . t)))
+
+     (connection-local-set-profiles
+      `(:application tramp :protocol ,tramp-archive-method)
+      'tramp-archive-connection-local-default-profile)
+
 
 File: tramp.info,  Node: Change file name syntax,  Next: File name completion,  Prev: File name syntax,  Up: Usage
 
@@ -3258,6 +3291,15 @@ example:
 called is local or remote, since TRAMP would add just the ‘HGPLAIN’
 setting and local processes would take whole value of
 ‘process-environment’ along with the new value of ‘HGPLAIN’.
+
+   A convenient way to bind ‘process-environment’ is the macro
+‘with-environment-variables’.  The following code is equivalent:
+
+     (with-environment-variables (("HGPLAIN" "1"))
+       (process-file ...))
+
+   Note that using a buffer-local ‘process-environment’ will not work as
+expected for TRAMP.
 
    If you set the user option ‘tramp-propagate-emacsclient-tramp’ to a
 non-‘nil’ value, the environment variable ‘EMACSCLIENT_TRAMP’ will be
@@ -5890,12 +5932,12 @@ Function Index
                                                               (line 649)
 * inhibit-remote-files:                  Frequently Asked Questions.
                                                               (line 803)
-* list-system-processes:                 Remote processes.    (line 403)
-* make-process:                          Remote processes.    (line 464)
+* list-system-processes:                 Remote processes.    (line 412)
+* make-process:                          Remote processes.    (line 473)
 * my-tramp-parse:                        Customizing Completion.
                                                               (line  89)
-* process-attributes:                    Remote processes.    (line 403)
-* start-file-process:                    Remote processes.    (line 464)
+* process-attributes:                    Remote processes.    (line 412)
+* start-file-process:                    Remote processes.    (line 473)
 * tramp-add-external-operation:          New operations.      (line  18)
 * tramp-bug:                             Bug Reports.         (line  27)
 * tramp-change-syntax:                   Change file name syntax.
@@ -5954,6 +5996,7 @@ Function Index
 * tramp-set-completion-function <1>:     Ssh setup.           (line  13)
 * tramp-unload-tramp:                    Frequently Asked Questions.
                                                               (line 818)
+* with-environment-variables:            Remote processes.    (line 102)
 * with-parsed-tramp-file-name:           New operations.      (line  53)
 * without-remote-files:                  Frequently Asked Questions.
                                                               (line 809)
@@ -5969,20 +6012,20 @@ Variable Index
 
 * <TMP>:                                 Temporary directory. (line  10)
 * ange-ftp-netrc-filename:               Password handling.   (line  50)
-* async-shell-command-width:             Remote processes.    (line 230)
+* async-shell-command-width:             Remote processes.    (line 239)
 * auth-source-cache-expiry:              Password handling.   (line  73)
 * auth-source-debug:                     Password handling.   (line  48)
 * auth-source-do-cache:                  Password handling.   (line  81)
 * auth-source-save-behavior:             Password handling.   (line  42)
 * auth-sources:                          Password handling.   (line  15)
-* auto-revert-remote-files:              Remote processes.    (line 335)
+* auto-revert-remote-files:              Remote processes.    (line 344)
 * auto-revert-remote-files <1>:          Frequently Asked Questions.
                                                               (line  93)
 * auto-save-file-name-transforms:        Auto-save File Lock and Backup.
                                                               (line  60)
 * backup-directory-alist:                Auto-save File Lock and Backup.
                                                               (line   6)
-* COLUMNS, environment variable:         Remote processes.    (line 230)
+* COLUMNS, environment variable:         Remote processes.    (line 239)
 * ControlPath, ssh option:               Ssh setup.           (line  54)
 * ControlPersist, ssh option:            Ssh setup.           (line  54)
 * customize-package-emacs-version-alist: Obtaining TRAMP.     (line  20)
@@ -5996,23 +6039,23 @@ Variable Index
                                                               (line  99)
 * dired-listing-switches:                Frequently Asked Questions.
                                                               (line 342)
-* DISPLAY, environment variable:         Remote processes.    (line 113)
+* DISPLAY, environment variable:         Remote processes.    (line 122)
 * EDITOR, environment variable:          Frequently Asked Questions.
                                                               (line 642)
-* EMACSCLIENT_TRAMP, environment variable: Remote processes.  (line 102)
+* EMACSCLIENT_TRAMP, environment variable: Remote processes.  (line 111)
 * enable-remote-dir-locals:              Configuration.       (line  29)
 * enable-remote-dir-locals <1>:          Frequently Asked Questions.
                                                               (line  96)
 * ENV, environment variable:             Remote processes.    (line  79)
 * ESHELL, environment variable:          Remote shell setup.  (line 207)
-* explicit-shell-file-name:              Remote processes.    (line 169)
-* ForwardX11, ssh option:                Remote processes.    (line 126)
-* ForwardX11Trusted, ssh option:         Remote processes.    (line 126)
+* explicit-shell-file-name:              Remote processes.    (line 178)
+* ForwardX11, ssh option:                Remote processes.    (line 135)
+* ForwardX11Trusted, ssh option:         Remote processes.    (line 135)
 * HGPLAIN, environment variable:         Remote processes.    (line  97)
-* HISTFILE, environment variable:        Remote processes.    (line 134)
-* HISTFILESIZE, environment variable:    Remote processes.    (line 134)
+* HISTFILE, environment variable:        Remote processes.    (line 143)
+* HISTFILESIZE, environment variable:    Remote processes.    (line 143)
 * HISTORY, environment variable:         Remote processes.    (line  67)
-* HISTSIZE, environment variable:        Remote processes.    (line 134)
+* HISTSIZE, environment variable:        Remote processes.    (line 143)
 * Include, ssh option:                   Ssh setup.           (line  13)
 * INSIDE_EMACS, environment variable:    Remote shell setup.  (line 121)
 * INSIDE_EMACS, environment variable <1>: Remote shell setup. (line 207)
@@ -6024,8 +6067,8 @@ Variable Index
 * non-essential:                         External packages.   (line  13)
 * password-word-equivalents:             Remote shell setup.  (line  95)
 * PATH, environment variable:            External methods.    (line 201)
-* proced-show-remote-processes:          Remote processes.    (line 456)
-* process-connection-type:               Remote processes.    (line 358)
+* proced-show-remote-processes:          Remote processes.    (line 465)
+* process-connection-type:               Remote processes.    (line 367)
 * process-file-return-signal-string:     Remote processes.    (line  21)
 * process-file-side-effects:             External packages.   (line  26)
 * ProxyCommand, ssh option:              Firewalls.           (line  17)
@@ -6053,9 +6096,9 @@ Variable Index
 * RemoteCommand, ssh option:             Remote shell setup.  (line  36)
 * ServerAliveCountMax, ssh option:       Ssh setup.           (line  38)
 * ServerAliveInterval, ssh option:       Ssh setup.           (line  38)
-* shell-command-switch:                  Remote processes.    (line 223)
-* shell-file-name:                       Remote processes.    (line 223)
-* shell-history-file-name:               Remote processes.    (line 169)
+* shell-command-switch:                  Remote processes.    (line 232)
+* shell-file-name:                       Remote processes.    (line 232)
+* shell-history-file-name:               Remote processes.    (line 178)
 * SHELLNAME, environment variable:       Remote shell setup.  (line 207)
 * small-temporary-file-directory:        Frequently Asked Questions.
                                                               (line 731)
@@ -6066,10 +6109,11 @@ Variable Index
 * tramp-actions-before-shell:            Remote shell setup.  (line 152)
 * tramp-adb-connect-if-not-connected:    External methods.    (line 209)
 * tramp-adb-connection-local-default-ps-profile: Remote processes.
-                                                              (line 439)
+                                                              (line 448)
 * tramp-adb-connection-local-default-ps-variables: Remote processes.
-                                                              (line 439)
+                                                              (line 448)
 * tramp-adb-program:                     External methods.    (line 201)
+* tramp-allow-double-percent:            File name syntax.    (line  68)
 * tramp-allow-unsafe-temporary-files:    Auto-save File Lock and Backup.
                                                               (line  94)
 * tramp-apptainer-program:               Inline methods.      (line 242)
@@ -6099,15 +6143,15 @@ Variable Index
                                                               (line  41)
 * tramp-confirm-rename-file-names:       Renaming remote files.
                                                               (line  90)
-* tramp-connection-local-bsd-ps-profile: Remote processes.    (line 439)
-* tramp-connection-local-bsd-ps-variables: Remote processes.  (line 439)
+* tramp-connection-local-bsd-ps-profile: Remote processes.    (line 448)
+* tramp-connection-local-bsd-ps-variables: Remote processes.  (line 448)
 * tramp-connection-local-busybox-ps-profile: Remote processes.
-                                                              (line 439)
+                                                              (line 448)
 * tramp-connection-local-busybox-ps-variables: Remote processes.
-                                                              (line 439)
-* tramp-connection-local-darwin-ps-profile: Remote processes. (line 439)
+                                                              (line 448)
+* tramp-connection-local-darwin-ps-profile: Remote processes. (line 448)
 * tramp-connection-local-darwin-ps-variables: Remote processes.
-                                                              (line 439)
+                                                              (line 448)
 * tramp-connection-properties:           Predefined connection information.
                                                               (line   9)
 * tramp-copy-size-limit:                 External methods.    (line  13)
@@ -6145,7 +6189,7 @@ Variable Index
                                                               (line 328)
 * tramp-handle-write-region-hook:        Frequently Asked Questions.
                                                               (line 328)
-* tramp-histfile-override:               Remote processes.    (line 134)
+* tramp-histfile-override:               Remote processes.    (line 143)
 * tramp-host-regexp:                     File name syntax.    (line  54)
 * tramp-ignored-file-name-regexp:        Frequently Asked Questions.
                                                               (line 793)
@@ -6163,15 +6207,15 @@ Variable Index
 * tramp-methods:                         Customizing Methods. (line   6)
 * tramp-nspawn-program:                  Inline methods.      (line 254)
 * tramp-otp-password-prompt-regexp:      Remote shell setup.  (line  72)
-* tramp-own-remote-path:                 Remote programs.     (line  32)
+* tramp-own-remote-path:                 Remote programs.     (line  42)
 * tramp-password-prompt-regexp:          Remote shell setup.  (line  71)
 * tramp-persistency-file-name:           Connection caching.  (line   6)
 * tramp-podman-program:                  Inline methods.      (line 185)
 * tramp-port-regexp:                     File name syntax.    (line  55)
-* tramp-process-attributes-ps-args:      Remote processes.    (line 408)
-* tramp-process-attributes-ps-format:    Remote processes.    (line 412)
-* tramp-process-connection-type:         Remote processes.    (line 358)
-* tramp-propagate-emacsclient-tramp:     Remote processes.    (line 102)
+* tramp-process-attributes-ps-args:      Remote processes.    (line 417)
+* tramp-process-attributes-ps-format:    Remote processes.    (line 421)
+* tramp-process-connection-type:         Remote processes.    (line 367)
+* tramp-propagate-emacsclient-tramp:     Remote processes.    (line 111)
 * tramp-rclone-program:                  FUSE-based methods.  (line  15)
 * tramp-remote-coding-commands:          Inline methods.      (line  16)
 * tramp-remote-path:                     Remote programs.     (line  15)
@@ -6182,11 +6226,11 @@ Variable Index
 * tramp-shell-prompt-pattern:            Remote shell setup.  (line  64)
 * tramp-show-ad-hoc-proxies:             Ad-hoc multi-hops.   (line  25)
 * tramp-smb-connection-local-powershell-profile: Remote processes.
-                                                              (line 339)
+                                                              (line 348)
 * tramp-smb-options:                     Frequently Asked Questions.
                                                               (line 286)
-* tramp-smb-prompt:                      Remote processes.    (line 339)
-* tramp-smb-winexe-program:              Remote processes.    (line 309)
+* tramp-smb-prompt:                      Remote processes.    (line 348)
+* tramp-smb-winexe-program:              Remote processes.    (line 318)
 * tramp-ssh-controlmaster-options:       Ssh setup.           (line  60)
 * tramp-sshfs-program:                   FUSE-based methods.  (line  38)
 * tramp-temp-name-prefix:                Temporary directory. (line  18)
@@ -6233,7 +6277,7 @@ Concept Index
  [index ]
 * Menu:
 
-* .emacs_powershell file:                Remote processes.    (line 339)
+* .emacs_powershell file:                Remote processes.    (line 348)
 * .login file:                           Remote shell setup.  (line  46)
 * .profile file:                         Remote shell setup.  (line  46)
 * 7z file archive suffix:                Archive file names.  (line  35)
@@ -6253,8 +6297,8 @@ Concept Index
 * ar file archive suffix:                Archive file names.  (line  39)
 * archive file names:                    Archive file names.  (line   6)
 * archive method:                        Archive file names.  (line   6)
-* Asynchronous remote processes:         Remote processes.    (line 381)
-* Asynchronous remote processes <1>:     Remote processes.    (line 464)
+* Asynchronous remote processes:         Remote processes.    (line 390)
+* Asynchronous remote processes <1>:     Remote processes.    (line 473)
 * auto-save:                             Auto-save File Lock and Backup.
                                                               (line   6)
 * backup:                                Auto-save File Lock and Backup.
@@ -6308,7 +6352,7 @@ Concept Index
 * Encrypt remote directories:            Keeping files encrypted.
                                                               (line   6)
 * epub file archive suffix:              Archive file names.  (line  51)
-* eshell:                                Remote processes.    (line 239)
+* eshell:                                Remote processes.    (line 248)
 * exe file archive suffix:               Archive file names.  (line  53)
 * external methods:                      External methods.    (line   6)
 * fakecygpty and cygwin:                 Ssh setup.           (line 173)
@@ -6371,7 +6415,7 @@ Concept Index
 * ftp method:                            External methods.    (line 133)
 * fuse-based methods:                    Quick Start Guide.   (line 120)
 * fuse-based methods <1>:                FUSE-based methods.  (line   6)
-* gdb:                                   Remote processes.    (line 272)
+* gdb:                                   Remote processes.    (line 281)
 * gdrive method:                         Quick Start Guide.   (line 109)
 * gdrive method <1>:                     GVFS-based methods.  (line  35)
 * git method:                            Customizing Methods. (line  29)
@@ -6380,7 +6424,7 @@ Concept Index
 * GNU ELPA:                              Obtaining TRAMP.     (line   6)
 * google drive:                          Quick Start Guide.   (line 109)
 * google drive <1>:                      GVFS-based methods.  (line  35)
-* gud.el file:                           Remote processes.    (line 272)
+* gud.el file:                           Remote processes.    (line 281)
 * gvfs-based methods:                    Quick Start Guide.   (line  99)
 * gvfs-based methods <1>:                GVFS-based methods.  (line   6)
 * hdfs method:                           Customizing Methods. (line  35)
@@ -6519,7 +6563,7 @@ Concept Index
 * overview:                              Overview.            (line   6)
 * passwords:                             Password handling.   (line   6)
 * pax file archive suffix:               Archive file names.  (line  68)
-* perldb:                                Remote processes.    (line 272)
+* perldb:                                Remote processes.    (line 281)
 * plink (with pscp method):              External methods.    (line  63)
 * plink (with psftp method):             External methods.    (line  64)
 * plink method:                          Quick Start Guide.   (line  43)
@@ -6528,8 +6572,8 @@ Concept Index
 * plinkx method:                         Inline methods.      (line 158)
 * podman method:                         Inline methods.      (line 180)
 * podmancp method:                       External methods.    (line  79)
-* powershell:                            Remote processes.    (line 303)
-* proced:                                Remote processes.    (line 456)
+* powershell:                            Remote processes.    (line 312)
+* proced:                                Remote processes.    (line 465)
 * proxy hosts:                           Multi-hops.          (line   6)
 * proxy hosts, ad-hoc:                   Ad-hoc multi-hops.   (line   6)
 * proxy hosts, http tunnel:              Firewalls.           (line   6)
@@ -6566,10 +6610,10 @@ Concept Index
 * sg method:                             Quick Start Guide.   (line  55)
 * sg method <1>:                         Inline methods.      (line 108)
 * shar file archive suffix:              Archive file names.  (line  74)
-* shell:                                 Remote processes.    (line 169)
-* shell history:                         Remote processes.    (line 134)
+* shell:                                 Remote processes.    (line 178)
+* shell history:                         Remote processes.    (line 143)
 * shell init files:                      Remote shell setup.  (line  46)
-* shell-command:                         Remote processes.    (line 211)
+* shell-command:                         Remote processes.    (line 220)
 * simplified syntax:                     Change file name syntax.
                                                               (line  14)
 * smb method:                            Quick Start Guide.   (line  91)
@@ -6619,7 +6663,7 @@ Concept Index
 * vagrant method:                        Customizing Methods. (line  40)
 * warc file archive suffix:              Archive file names.  (line  79)
 * WebDAV:                                GVFS-based methods.  (line  24)
-* winexe:                                Remote processes.    (line 303)
+* winexe:                                Remote processes.    (line 312)
 * xar file archive suffix:               Archive file names.  (line  81)
 * xpi file archive suffix:               Archive file names.  (line  83)
 * xps file archive suffix:               Archive file names.  (line  85)
@@ -6669,48 +6713,48 @@ Node: Connection caching73928
 Node: Predefined connection information74858
 Ref: Predefined connection information-Footnote-179661
 Node: Remote programs79757
-Node: Remote shell setup82668
-Node: Ssh setup93393
-Ref: Using ssh connection sharing95348
-Node: FUSE setup101718
-Ref: Setup of rclone method102702
-Ref: Setup of sshfs method103612
-Ref: FUSE setup-Footnote-1104104
-Node: Android shell setup104140
-Node: Kubernetes setup107438
-Node: Auto-save File Lock and Backup108510
-Node: Keeping files encrypted113016
-Node: Usage117845
-Node: File name syntax119267
-Node: Change file name syntax121859
-Node: File name completion123289
-Node: Ad-hoc multi-hops126350
-Ref: tramp-show-ad-hoc-proxies127481
-Ref: tramp-save-ad-hoc-proxies128172
-Node: Home directories132143
-Node: Remote processes134369
-Ref: Managing remote shell history140682
-Ref: Running a debugger on a remote host146293
-Ref: Running remote processes on MS Windows hosts147425
-Ref: Improving performance of asynchronous remote processes154858
-Node: Cleanup remote connections158659
-Node: Renaming remote files161525
-Node: Archive file names165842
-Node: Bug Reports170562
-Node: Frequently Asked Questions174503
-Ref: Frequently Asked Questions-Footnote-1207703
-Node: Files directories and localnames207768
-Node: Temporary directory208399
-Node: Localname deconstruction209499
-Node: External packages210180
-Node: Extension packages213536
-Node: New operations218953
-Node: Traces and Profiles224997
-Node: GNU Free Documentation License228346
-Node: Function Index253519
-Node: Variable Index258695
-Node: Key Index276450
-Node: Concept Index276732
+Node: Remote shell setup83138
+Node: Ssh setup93863
+Ref: Using ssh connection sharing95818
+Node: FUSE setup102188
+Ref: Setup of rclone method103172
+Ref: Setup of sshfs method104082
+Ref: FUSE setup-Footnote-1104574
+Node: Android shell setup104610
+Node: Kubernetes setup107908
+Node: Auto-save File Lock and Backup108980
+Node: Keeping files encrypted113486
+Node: Usage118315
+Node: File name syntax119737
+Node: Change file name syntax123415
+Node: File name completion124845
+Node: Ad-hoc multi-hops127906
+Ref: tramp-show-ad-hoc-proxies129037
+Ref: tramp-save-ad-hoc-proxies129728
+Node: Home directories133699
+Node: Remote processes135925
+Ref: Managing remote shell history142552
+Ref: Running a debugger on a remote host148163
+Ref: Running remote processes on MS Windows hosts149295
+Ref: Improving performance of asynchronous remote processes156728
+Node: Cleanup remote connections160529
+Node: Renaming remote files163395
+Node: Archive file names167712
+Node: Bug Reports172432
+Node: Frequently Asked Questions176373
+Ref: Frequently Asked Questions-Footnote-1209573
+Node: Files directories and localnames209638
+Node: Temporary directory210269
+Node: Localname deconstruction211369
+Node: External packages212050
+Node: Extension packages215406
+Node: New operations220823
+Node: Traces and Profiles226867
+Node: GNU Free Documentation License230216
+Node: Function Index255389
+Node: Variable Index260638
+Node: Key Index278466
+Node: Concept Index278748
 
 End Tag Table
 
